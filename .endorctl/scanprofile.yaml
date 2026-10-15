@@ -1,0 +1,109 @@
+meta:
+  name:
+    value: pyJavaGo-ScanProfile.yaml
+propagate:
+  value: true
+spec:
+  toolchain_profile:
+    os:
+      darwin:
+        arch:
+          arm64:
+            golang_tool_chain:
+              version:
+                name:
+                  value: 1.21.13
+                relative_tool_chain_path:
+                  value: go
+                sha256_sum:
+                  value: c04ee7bdc0e65cf17133994c40ee9bdfa1b1dc9587b3baedaea39affdb8e5b49
+                urls:
+                - https://go.dev/dl/go1.21.13.darwin-arm64.tar.gz
+            java_tool_chain:
+              maven_version:
+                name:
+                  value: 3.9.16
+                relative_tool_chain_path:
+                  value: apache-maven-3.9.16
+                sha256_sum:
+                  value: 80ffca22aed9e8b9713a232f3394fd81d7f20322df75efdb2b047dbd3e3a23bb
+                urls:
+                - https://storage.googleapis.com/falcon-toolchains/maven/apache-maven-3.9.16-bin.tar.gz
+                - https://repo1.maven.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz
+              version:
+                name:
+                  value: 17.0.12
+                relative_tool_chain_path:
+                  value: zulu17.52.17-ca-jdk17.0.12-macosx_aarch64/zulu-17.jdk/Contents/Home
+                sha256_sum:
+                  value: 459de135040513eb294d3f651472e39a4a254a4a470e0d87beba3ac62eee370c
+                urls:
+                - https://storage.googleapis.com/falcon-toolchains/darwin/arm64/zulu17.52.17-ca-jdk17.0.12-macosx_aarch64.tar.gz
+                - https://cdn.azul.com/zulu/bin/zulu17.52.17-ca-jdk17.0.12-macosx_aarch64.tar.gz
+            javascript_tool_chain:
+              nodejs_version:
+                name:
+                  value: 20.10.0
+                relative_tool_chain_path:
+                  value: node-v20.10.0-darwin-arm64
+                sha256_sum:
+                  value: 68b93099451d77aac116cf8fce179cabcf53fec079508dc6b39d3a086fb461a8
+                urls:
+                - https://nodejs.org/dist/v20.10.0/node-v20.10.0-darwin-arm64.tar.gz
+              npm_packages:
+                jsconfig.json: {}
+                minimist: {}
+                typescript:
+                  name:
+                    value: "6"
+                typescript-language-server: {}
+              pnpm_version:
+                name:
+                  value: 8.10.2
+                sha256_sum:
+                  value: 9a1cf8b616a82dd731e45ecacc2f31c11c59c9ff0fd40faa857050260a38403f
+                urls:
+                - https://github.com/pnpm/pnpm/releases/download/v8.10.2/pnpm-macos-arm64
+              yarn_version:
+                name:
+                  value: 1.22.19
+                relative_tool_chain_path:
+                  value: yarn-v1.22.19
+                sha256_sum:
+                  value: 732620bac8b1690d507274f025f3c6cfdc3627a84d9642e38a07452cc00e0f2e
+                urls:
+                - https://github.com/yarnpkg/yarn/releases/download/v1.22.19/yarn-v1.22.19.tar.gz
+            python_tool_chain:
+              pip_packages:
+                click:
+                  name:
+                    value: 8.1.8
+                conan:
+                  name:
+                    value: 2.28.0
+                pdm:
+                  name:
+                    value: 2.16.0
+                pipenv:
+                  name:
+                    value: 2024.0.0
+                poetry:
+                  name:
+                    value: 1.7.0
+                semgrep:
+                  name:
+                    value: 1.99.0
+                setuptools: {}
+                uv:
+                  name:
+                    value: 0.9.0
+                wheel: {}
+              version:
+                name:
+                  value: 3.10.14
+                relative_tool_chain_path:
+                  value: python
+                sha256_sum:
+                  value: fa95c3a18e29234cf10c0befa2f08246307cab7f473ccc1804845be3caab076d
+                urls:
+                - https://github.com/astral-sh/python-build-standalone/releases/download/20240415/cpython-3.10.14+20240415-aarch64-apple-darwin-pgo+lto-full.tar.zst
