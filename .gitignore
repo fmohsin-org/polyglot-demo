@@ -1,0 +1,5 @@
+java-service/target/
+python-service/.venv/
+**/__pycache__/
+*.egg-info/
+go-service/go-service

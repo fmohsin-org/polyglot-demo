@@ -1,0 +1,8 @@
+# Intentionally outdated versions with known CVEs for Endor Labs scan testing
+flask==2.3.0          # CVE-2023-30861
+werkzeug==2.3.6       # CVE-2023-46136, CVE-2024-34069, CVE-2024-49766
+jinja2==3.1.2         # CVE-2024-22195, CVE-2024-34064
+requests==2.31.0      # CVE-2024-35195
+urllib3==1.26.5       # CVE-2023-43804, CVE-2023-45803
+certifi==2022.12.7    # CVE-2023-37920
+idna==3.6             # CVE-2024-3651
