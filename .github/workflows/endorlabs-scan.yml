@@ -62,3 +62,35 @@ jobs:
           name: endor-findings-sarif
           path: endor-findings.sarif
           if-no-files-found: ignore
+
+  # Same scan, but inside a container built from `endorctl toolchains docker` output.
+  # Runs as a PR-style scan so it doesn't replace the main-branch results from the job above.
+  scan-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build scanner image
+        run: docker build -f docker/endor-scanner.Dockerfile -t endor-scanner:ci docker/
+
+      - name: Endor Labs scan (container)
+        env:
+          ENDOR_API: https://api.endorlabs.com
+          ENDOR_NAMESPACE: farhan-demo
+          ENDOR_API_CREDENTIALS_KEY: ${{ secrets.ENDOR_API_CREDENTIALS_KEY }}
+          ENDOR_API_CREDENTIALS_SECRET: ${{ secrets.ENDOR_API_CREDENTIALS_SECRET }}
+        run: |
+          # Use API key secrets if set; otherwise keyless GitHub OIDC (pass the token request vars into the container).
+          if [ -n "$ENDOR_API_CREDENTIALS_KEY" ]; then
+            AUTH_ENV=(-e ENDOR_API_CREDENTIALS_KEY -e ENDOR_API_CREDENTIALS_SECRET)
+            AUTH_ARGS=()
+          else
+            AUTH_ENV=(-e ACTIONS_ID_TOKEN_REQUEST_URL -e ACTIONS_ID_TOKEN_REQUEST_TOKEN)
+            AUTH_ARGS=(--enable-github-action-token)
+          fi
+          docker run --rm \
+            -e ENDOR_API -e ENDOR_NAMESPACE "${AUTH_ENV[@]}" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            -v "$GITHUB_WORKSPACE":/repo \
+            endor-scanner:ci \
+            scan --path /repo --pr "${AUTH_ARGS[@]}"
