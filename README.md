@@ -4,7 +4,7 @@ Test repository for Endor Labs scanning. It has three small services, one each i
 Each service pins **intentionally outdated open-source dependencies with known CVEs**, so findings show up in a scan.
 The code also calls into those libraries, so reachability analysis has call paths to follow.
 
-The Python service also exposes an order API. `GET /api/orders` returns only the authenticated caller's orders. `GET` and `PATCH /api/orders/<order_id>` load and update the order named in the path after checking that a caller id is present.
+The Python service also exposes an order API. Callers present a bearer token matched to an `ORDER_AUTH_<USER>` environment credential. `GET /api/orders` returns only that user's orders. `GET` and `PATCH /api/orders/<order_id>` load and update an order only when that user owns it. Requests without a matching credential are rejected.
 
 > Do not deploy this code anywhere. It exists only for scan testing.
 

@@ -1,3 +1,6 @@
+import hmac
+import os
+
 import requests
 from flask import Flask, jsonify, render_template_string, request
 
@@ -23,11 +26,50 @@ ORDERS = {
 }
 
 
-def authenticated_user():
-    user = request.headers.get("X-User-Id", "").strip()
-    if not user:
+def _presented_bearer_token():
+    scheme, separator, token = request.headers.get("Authorization", "").partition(" ")
+    if separator != " " or scheme.lower() != "bearer":
         return None
-    return user
+    token = token.strip()
+    return token or None
+
+
+def _configured_credentials():
+    prefix = "ORDER_AUTH_"
+    credentials = {}
+    for key, value in os.environ.items():
+        if not key.startswith(prefix):
+            continue
+        user = key[len(prefix):].strip().lower()
+        token = value.strip()
+        if user and token:
+            credentials[user] = token
+    return credentials
+
+
+def _credential_matches(presented, expected):
+    presented_bytes = presented.encode("utf-8")
+    expected_bytes = expected.encode("utf-8")
+    if len(presented_bytes) != len(expected_bytes):
+        return False
+    return hmac.compare_digest(presented_bytes, expected_bytes)
+
+
+def authenticated_user():
+    presented = _presented_bearer_token()
+    if presented is None:
+        return None
+    for user, expected in _configured_credentials().items():
+        if _credential_matches(presented, expected):
+            return user
+    return None
+
+
+def _order_for_user(user, order_id):
+    order = ORDERS.get(order_id)
+    if order is None or order.get("owner") != user:
+        return None
+    return order
 
 
 @app.route("/api/orders")
@@ -43,10 +85,9 @@ def get_order(order_id):
     user = authenticated_user()
     if user is None:
         return jsonify(error="authentication required"), 401
-    order = ORDERS.get(order_id)
-    if order is None:
+    if _order_for_user(user, order_id) is None:
         return jsonify(error="not found"), 404
-    return jsonify(order)
+    return jsonify(ORDERS[order_id])
 
 
 @app.route("/api/orders/<order_id>", methods=["PATCH"])
@@ -54,7 +95,7 @@ def update_order(order_id):
     user = authenticated_user()
     if user is None:
         return jsonify(error="authentication required"), 401
-    order = ORDERS.get(order_id)
+    order = _order_for_user(user, order_id)
     if order is None:
         return jsonify(error="not found"), 404
     body = request.get_json(silent=True) or {}
