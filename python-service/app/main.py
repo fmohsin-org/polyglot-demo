@@ -1,5 +1,7 @@
 import requests
+from cryptography.fernet import Fernet
 from flask import Flask, jsonify, render_template_string, request
+from lxml import etree
 
 app = Flask(__name__)
 
@@ -21,6 +23,16 @@ ORDERS = {
     "1001": {"id": "1001", "owner": "alice", "item": "widget", "total": 42.0},
     "1002": {"id": "1002", "owner": "bob", "item": "gadget", "total": 18.5},
 }
+
+EXPORTER = Fernet(Fernet.generate_key())
+
+
+def order_document(order):
+    root = etree.Element("order")
+    for key, value in order.items():
+        child = etree.SubElement(root, str(key))
+        child.text = str(value)
+    return etree.tostring(root, encoding="unicode")
 
 
 def authenticated_user():
@@ -63,6 +75,18 @@ def update_order(order_id):
     if "total" in body:
         order["total"] = body["total"]
     return jsonify(order)
+
+
+@app.route("/api/orders/<order_id>/export")
+def export_order(order_id):
+    user = authenticated_user()
+    if user is None:
+        return jsonify(error="authentication required"), 401
+    order = ORDERS.get(order_id)
+    if order is None:
+        return jsonify(error="not found"), 404
+    token = EXPORTER.encrypt(order_id.encode("utf-8")).decode("ascii")
+    return jsonify(token=token, document=order_document(order))
 
 
 if __name__ == "__main__":
