@@ -6,3 +6,5 @@ requests==2.31.0      # CVE-2024-35195
 urllib3==1.26.5       # CVE-2023-43804, CVE-2023-45803
 certifi==2022.12.7    # CVE-2023-37920
 idna==3.6             # CVE-2024-3651
+cryptography==42.0.0
+lxml==5.2.2

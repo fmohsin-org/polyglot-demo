@@ -3,13 +3,16 @@ package com.example.demo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import com.google.common.io.Files;
+import com.google.gson.Gson;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.yaml.snakeyaml.Yaml;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -48,5 +51,10 @@ public class App {
 
         File tmp = Files.createTempDir(); // guava CVE-2020-8908
         System.out.println("Temp dir: " + tmp.getAbsolutePath());
+
+        File note = new File(tmp, "note.txt");
+        FileUtils.writeStringToFile(note, "service ready", StandardCharsets.UTF_8);
+        System.out.println("Note: " + FileUtils.readFileToString(note, StandardCharsets.UTF_8));
+        System.out.println("Gson: " + new Gson().toJson(parseJson("{\"name\":\"demo\"}")));
     }
 }
