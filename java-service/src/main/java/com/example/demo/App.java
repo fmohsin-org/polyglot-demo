@@ -9,7 +9,16 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.yaml.snakeyaml.Yaml;
 
+import org.w3c.dom.Document;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.ObjectInputStream;
+import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -34,6 +43,34 @@ public class App {
 
     public static Object parseYaml(String yaml) {
         return new Yaml().load(yaml); // snakeyaml unsafe constructor
+    }
+
+    private static final String ADMIN_PASSWORD_HASH = hashPassword("admin123");
+
+    public static Object restoreSession(String base64Session) throws Exception {
+        byte[] bytes = Base64.getDecoder().decode(base64Session);
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            return in.readObject();
+        }
+    }
+
+    public static Document parseInvoiceXml(String xml) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        return factory.newDocumentBuilder()
+                .parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    public static String hashPassword(String password) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            return new BigInteger(1, md.digest(password.getBytes(StandardCharsets.UTF_8))).toString(16);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public static boolean isAdmin(String password) {
+        return hashPassword(password).equals(ADMIN_PASSWORD_HASH);
     }
 
     public static void main(String[] args) throws Exception {
