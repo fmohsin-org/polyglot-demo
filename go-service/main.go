@@ -34,6 +34,7 @@ func main() {
 	logrus.WithField("name", cfg.Name).Info("starting")
 
 	r := gin.Default()
+	registerAccountRoutes(r)
 	r.GET("/token", func(c *gin.Context) {
 		tok, err := signToken(c.DefaultQuery("user", "anonymous"))
 		if err != nil {
