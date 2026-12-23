@@ -1,7 +1,10 @@
 import requests
 from flask import Flask, jsonify, render_template_string, request
 
+from app.accounts import accounts
+
 app = Flask(__name__)
+app.register_blueprint(accounts)
 
 
 @app.route("/greet")
